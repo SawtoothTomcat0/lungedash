@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "lungedash",
+  "version": "1.0.0",
+  "name": "Lunge Dash",
+  "description": "Tek tusla baktigin yone Lunge atilisi.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.lungedash.LungeDashClient"] },
+  "mixins": ["lungedash.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
