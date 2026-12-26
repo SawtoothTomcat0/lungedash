@@ -21,7 +21,6 @@ public class LungeDashClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        // Varsayilan tus R. Ayarlar > Kontroller'den fare tusuna da atanabilir.
         dashKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.lungedash.dash", InputConstants.KEY_R, KeyMapping.Category.GAMEPLAY));
 
@@ -37,14 +36,11 @@ public class LungeDashClient implements ClientModInitializer {
 
         Inventory inventory = player.getInventory();
 
-        // Bir onceki tickte atildiysak eski esyaya don.
         if (previousSlot != -1) {
-            // Oyuncu bu arada elle slot degistirdiyse karisma.
             if (inventory.getSelectedSlot() == spearSlot) {
                 inventory.setSelectedSlot(previousSlot);
             }
             previousSlot = -1;
-            while (dashKey.consumeClick()) { }
             return;
         }
 
@@ -52,7 +48,12 @@ public class LungeDashClient implements ClientModInitializer {
         while (dashKey.consumeClick()) {
             pressed = true;
         }
-        if (!pressed || player.isSpectator()) {
+        if ((!pressed && !dashKey.isDown()) || player.isSpectator()) {
+            return;
+        }
+
+        // Bekleme suresi dolmadan deneme.
+        if (player.getAttackStrengthScale(0.0F) < 1.0F) {
             return;
         }
 
@@ -64,7 +65,6 @@ public class LungeDashClient implements ClientModInitializer {
         previousSlot = inventory.getSelectedSlot();
         spearSlot = slot;
         inventory.setSelectedSlot(slot);
-        // Normal sol tik: yonu oyunun kendi Lunge mekanigi bakisa gore belirler.
         ((MinecraftInvoker) client).lungedash$startAttack();
     }
 
