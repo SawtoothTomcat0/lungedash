@@ -1,0 +1,46 @@
+name: build-1.21.11
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 1.21.11 icin hazirla
+        run: |
+          mkdir -p src/main/java/dev/lungedash/mixin src/main/resources/assets/lungedash/lang
+          mv LungeDashClient.java src/main/java/dev/lungedash/
+          mv MinecraftInvoker.java src/main/java/dev/lungedash/mixin/
+          mv fabric.mod.json lungedash.mixins.json src/main/resources/
+          mv en_us.json tr_tr.json src/main/resources/assets/lungedash/lang/
+          sed -i 's/keymapping\.v1\.KeyMappingHelper/keybinding.v1.KeyBindingHelper/; s/KeyMappingHelper\.registerKeyMapping/KeyBindingHelper.registerKeyBinding/' src/main/java/dev/lungedash/LungeDashClient.java
+          sed -i 's/JAVA_25/JAVA_21/' src/main/resources/lungedash.mixins.json
+          sed -i 's/~26\.3/1.21.11/; s/>=25/>=21/; s/>=0\.20\.0/>=0.18.2/' src/main/resources/fabric.mod.json
+          cat > build.gradle <<'EOF'
+          plugins {
+              id 'net.fabricmc.fabric-loom-remap' version '1.14-SNAPSHOT'
+          }
+          version = '1.0.0+1.21.11'
+          group = 'dev.lungedash'
+          dependencies {
+              minecraft 'com.mojang:minecraft:1.21.11'
+              mappings loom.officialMojangMappings()
+              modImplementation 'net.fabricmc:fabric-loader:0.18.2'
+              modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11'
+          }
+          tasks.withType(JavaCompile).configureEach {
+              options.release = 21
+              options.encoding = 'UTF-8'
+          }
+          EOF
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lungedash-1211-jar
+          path: build/libs/*.jar
