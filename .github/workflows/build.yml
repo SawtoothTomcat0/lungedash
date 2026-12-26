@@ -5,6 +5,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: dosyalari yerlestir
+        run: |
+          mkdir -p src/main/java/dev/lungedash/mixin src/main/resources/assets/lungedash/lang
+          mv LungeDashClient.java src/main/java/dev/lungedash/
+          mv MinecraftInvoker.java src/main/java/dev/lungedash/mixin/
+          mv fabric.mod.json lungedash.mixins.json src/main/resources/
+          mv en_us.json tr_tr.json src/main/resources/assets/lungedash/lang/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
